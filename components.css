@@ -308,6 +308,39 @@
 	outline-offset: 3px;
 }
 
+.ui-floating-link {
+	--ui-action-bg: var(--ui-footer-bg, Canvas);
+	position: fixed;
+	left: max(var(--space-3), env(safe-area-inset-left));
+	bottom: max(var(--space-3), env(safe-area-inset-bottom));
+	z-index: 20;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-1);
+	min-width: 44px;
+	min-height: 44px;
+	padding: 0 var(--space-2);
+	border: 1px solid var(--ui-action-border, currentColor);
+	border-radius: 7px;
+	box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+	font-size: .875rem;
+}
+
+.ui-floating-link:hover {
+	background: color-mix(in srgb, currentColor 12%, var(--ui-action-bg));
+}
+
+.ui-floating-link svg {
+	flex: none;
+}
+
+@media (max-width: 560px) {
+	.ui-floating-link-prefix {
+		display: none;
+	}
+}
+
 .ui-scroll-top {
 	position: fixed;
 	right: var(--space-3);
@@ -422,6 +455,10 @@
 
 .ui-footer-message p {
 	color: var(--ui-footer-muted);
+}
+
+.ui-footer-message p + p {
+	flex-basis: 100%;
 }
 
 .ui-footer-support {

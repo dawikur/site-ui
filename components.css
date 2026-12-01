@@ -308,27 +308,27 @@
 	outline-offset: 3px;
 }
 
+.ui-floating-link,
+.ui-scroll-top {
+	border: 1px solid var(--ui-scroll-top-border, rgba(255, 255, 255, .18));
+	color: var(--ui-scroll-top-ink, inherit);
+	background: var(--ui-scroll-top-bg, #222);
+}
+
 .ui-floating-link {
-	--ui-action-bg: var(--ui-footer-bg, Canvas);
 	position: fixed;
 	left: max(var(--space-3), env(safe-area-inset-left));
-	bottom: max(var(--space-3), env(safe-area-inset-bottom));
+	bottom: max(var(--space-3), env(safe-area-inset-bottom), var(--ui-floating-footer-inset, 0px));
 	z-index: 20;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	gap: var(--space-1);
 	min-width: 44px;
-	min-height: 44px;
+	min-height: 42px;
 	padding: 0 var(--space-2);
-	border: 1px solid var(--ui-action-border, currentColor);
 	border-radius: 7px;
-	box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
 	font-size: .875rem;
-}
-
-.ui-floating-link:hover {
-	background: color-mix(in srgb, currentColor 12%, var(--ui-action-bg));
 }
 
 .ui-floating-link svg {
@@ -344,17 +344,14 @@
 .ui-scroll-top {
 	position: fixed;
 	right: var(--space-3);
-	bottom: var(--space-3);
+	bottom: max(var(--space-3), var(--ui-floating-footer-inset, 0px));
 	z-index: 20;
 	display: grid;
 	width: 42px;
 	height: 42px;
 	place-items: center;
-	border: 1px solid var(--ui-scroll-top-border, rgba(255, 255, 255, .18));
 	border-radius: 7px;
 	padding: 0;
-	color: var(--ui-scroll-top-ink, inherit);
-	background: var(--ui-scroll-top-bg, #222);
 	font: inherit;
 	font-size: 19px;
 	font-weight: 700;
@@ -371,10 +368,12 @@
 	transform: translateY(0);
 }
 
+.ui-floating-link:hover,
 .ui-scroll-top:hover {
 	background: var(--ui-scroll-top-hover, var(--ui-control-hover, rgba(0, 190, 220, .16)));
 }
 
+.ui-floating-link:active,
 .ui-scroll-top:active {
 	transform: translateY(1px) scale(.98);
 	box-shadow: var(--ui-scroll-top-active-shadow, 0 4px 10px rgba(0, 0, 0, .16));
@@ -419,7 +418,7 @@
 	}
 	.ui-scroll-top {
 		right: var(--space-2);
-		bottom: var(--space-2);
+		bottom: max(var(--space-2), var(--ui-floating-footer-inset, 0px));
 	}
 }
 

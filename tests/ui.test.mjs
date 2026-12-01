@@ -14,6 +14,8 @@ class Element {
 			contains: (name) => this.classNames.has(name),
 		};
 		this.listeners = {};
+		this.style = new Map();
+		this.style.setProperty = this.style.set.bind(this.style);
 		this.hidden = false;
 		this.tabIndex = 0;
 		this.children = [];
@@ -39,7 +41,13 @@ function runAsset(name, setup) {
 	const document = {
 		readyState: "complete",
 		documentElement: root,
-		querySelector(selector) { return selector === ".ui-scroll-top" ? setup.scrollButton : null; },
+		querySelector(selector) {
+			if (selector === ".ui-scroll-top") return setup.scrollButton;
+			if (selector === ".ui-floating-link") return setup.floatingLink;
+			if (selector === "footer.ui-footer .ui-footer-message") return setup.footerMessage;
+			return null;
+		},
+		createRange() { return setup.footerRange; },
 		createElement() { return new Element(); },
 		querySelectorAll(selector) {
 			if (selector === ".ui-theme-option[data-theme-mode]") return buttons;
@@ -188,6 +196,28 @@ test("scroll-top responds to resize and remains inaccessible when hidden", () =>
 	assert.equal(scrollButton.tabIndex, -1);
 });
 
+test("floating controls rise to the footer text when there is room on both sides", () => {
+	const scrollButton = new Element();
+	const floatingLink = new Element();
+	scrollButton.getBoundingClientRect = () => ({ left: 930, right: 972 });
+	floatingLink.getBoundingClientRect = () => ({ left: 16, right: 140 });
+	const text = { left: 300, right: 680, bottom: 900 };
+	const footerRange = { selectNodeContents() {}, getBoundingClientRect: () => text };
+	const footerMessage = new Element();
+	footerMessage.append(new Element());
+	const { root, windowListeners } = runAsset("scroll-top.js", {
+		scrollButton, floatingLink, footerMessage, footerRange,
+	});
+
+	assert.equal(root.style.get("--ui-floating-footer-inset"), "0px");
+	text.bottom = 740;
+	windowListeners.scroll();
+	assert.equal(root.style.get("--ui-floating-footer-inset"), "60px");
+	text.left = 110;
+	windowListeners.resize();
+	assert.equal(root.style.get("--ui-floating-footer-inset"), "0px");
+});
+
 test("component contract keeps geometry and component motion centralised", () => {
 	const css = readFileSync(new URL("../components.css", import.meta.url), "utf8");
 	const foundation = readFileSync(new URL("../foundation.css", import.meta.url), "utf8");
@@ -195,6 +225,8 @@ test("component contract keeps geometry and component motion centralised", () =>
 	assert.match(css, /\.ui-segmented \{[^}]*border-radius: 10px/);
 	assert.match(css, /\.ui-segmented-option \{[^}]*min-width: 58px[^}]*border-radius: 7px[^}]*padding: 7px 11px[^}]*font-size: 13px/);
 	assert.match(css, /\.ui-scroll-top \{[^}]*width: 42px[^}]*height: 42px[^}]*border-radius: 7px[^}]*font-size: 19px/);
+	assert.match(css, /\.ui-floating-link,\s*\.ui-scroll-top \{[^}]*border:[^}]*color:[^}]*background:/);
+	assert.match(css, /\.ui-floating-link \{[^}]*min-height: 42px[^}]*border-radius: 7px/);
 	assert.match(css, /\.ui-card--landing \{[^}]*border-radius: 32px/);
 	assert.match(css, /\.ui-card--compact \{[^}]*padding: 12px/);
 	assert.match(css, /\.ui-card--flush \{[^}]*padding: 0/);
@@ -216,6 +248,8 @@ test("catalogue loads every shared asset and documents public component classes"
 	const agents = readFileSync(new URL("../AGENTS.md", import.meta.url), "utf8");
 	for (const asset of ["foundation.css", "components.css", "theme.js", "scroll-top.js"]) assert.match(catalogue, new RegExp(`(?:href|src)="${asset}"`));
 	assert.match(catalogue, /Successful feedback is announced politely/);
+	assert.match(catalogue, /Ko-fi and Up align with this text at the end of the page/);
+	assert.match(catalogue, /The link shares Up’s colours, height and interaction states/);
 	for (const component of [
 		"ui-control-dock", "ui-control-dock--grid-at-mobile", "ui-visually-hidden", "ui-segmented", "ui-segmented--two", "ui-segmented--vertical", "ui-segmented--vertical-at-wide", "ui-segmented--contrast", "ui-segmented-option",
 		"ui-tag", "ui-tag--fill-at-mobile", "ui-pill", "ui-pill--color", "ui-pill--stacked-at-mobile", "ui-color-dot", "ui-toggle",
